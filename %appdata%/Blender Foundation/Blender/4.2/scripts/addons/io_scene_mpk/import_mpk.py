@@ -67,14 +67,14 @@ class Material:
     alphaTiling: UV
 
 
-def load(operator, context, filepath="", use_lightmaps=True):
+def load(operator, context, filepath="", use_lightmaps=True, use_blendmaps=False):
 
-    load_mpk(filepath, context, use_lightmaps)
+    load_mpk(filepath, context, use_lightmaps, use_blendmaps)
 
     return {'FINISHED'}
 
 
-def load_mpk(filepath, context, use_lightmaps):
+def load_mpk(filepath, context, use_lightmaps, use_blendmaps):
 
     print("importing MPK: %r..." % (filepath), end="")
 
@@ -105,6 +105,9 @@ def load_mpk(filepath, context, use_lightmaps):
 
     global bLightmaps
     bLightmaps = use_lightmaps
+
+    global bBlendmaps
+    bBlendmaps = use_blendmaps
 
     file = open(filepath, 'rb')
 
@@ -297,7 +300,8 @@ def BuildMesh(geom):
         mapto = 'DIFFUSE'
 
         if (
-            len(geom.mat[i].blendMapName) > 0
+            bBlendmaps
+            and len(geom.mat[i].blendMapName) > 0
             and len(geom.mat[i].alphaMapName) > 0
             and geom.numchannels == 2
         ):
@@ -370,12 +374,12 @@ def BuildMesh(geom):
             col = bpy.data.collections.new('___zone___')
             bpy.context.scene.collection.children.link(col)
             col.objects.link(ob)
-    elif len(geom.mat[i].lightMapName) > 0 and geom.numchannels == 2:
+    elif len(geom.mat[0].lightMapName) > 0 and geom.numchannels == 2:
         try:
-            col = bpy.data.collections[geom.mat[i].lightMapName]
+            col = bpy.data.collections[geom.mat[0].lightMapName]
             col.objects.link(ob)
         except:
-            col = bpy.data.collections.new(geom.mat[i].lightMapName)
+            col = bpy.data.collections.new(geom.mat[0].lightMapName)
             bpy.context.scene.collection.children.link(col)
             col.objects.link(ob)
         ob.select_set(True)
